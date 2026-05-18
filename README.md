@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Job Agent 🚀
 
-## Getting Started
+A comprehensive, locally-run AI automation bot and Next.js analytics dashboard designed to supercharge your job hunt. 
 
-First, run the development server:
+This project allows you to scrape LinkedIn for jobs, automatically score them based on your preferences, generate AI-tailored resumes for high-match jobs, and automatically track your applications in Google Sheets.
 
+## Architecture
+
+1. **Frontend Dashboard (`/app`)**: Built with Next.js 16 and Tailwind CSS. A beautiful glassmorphic UI to track your progress and manage your documents.
+2. **Local Automation Engine (`/automation`)**: Built with Node.js and Playwright. Designed to run locally on your PC to avoid cloud-IP bans on LinkedIn.
+
+---
+
+## 🛠️ Step-by-Step Setup Guide
+
+### Step 1: Install Dependencies
+First, ensure you have installed all the necessary packages for both the Next.js frontend and the Node.js backend scripts.
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm install googleapis @google/genai dotenv playwright
+npx playwright install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Step 2: Configure Environment Variables
+Create a `.env` file in the root of your project:
+```env
+# AI Tailoring (Get a free API key from Google AI Studio)
+GEMINI_API_KEY=your_gemini_api_key_here
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+# Google Sheets Tracker
+GOOGLE_SHEET_ID=your_spreadsheet_id_here
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Step 3: Setup Google Sheets Tracker
+To automatically log your applications to Google Sheets, you need a Service Account:
+1. Go to the [Google Cloud Console](https://console.cloud.google.com/).
+2. Create a new project and enable the **Google Sheets API**.
+3. Go to **Credentials** -> **Create Credentials** -> **Service Account**.
+4. Create the account and generate a new **JSON Key**.
+5. Save this downloaded file as `credentials.json` directly in the root of this project.
+6. Open your Google Sheet, click **Share**, and share it with the `client_email` found inside your `credentials.json` file.
 
-## Learn More
+### Step 4: Create Your Master Resume
+The AI needs a base resume to read from. Create a directory called `data/` in the root of your project, and add your resume as a markdown file.
+```bash
+mkdir data
+touch data/master-resume.md
+```
+Paste your entire resume text into `master-resume.md`.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🚀 How to Run
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 1. View the Dashboard
+To start the Next.js frontend and view your analytics dashboard:
+```bash
+npm run dev
+```
+Open [http://localhost:3000/dashboard](http://localhost:3000/dashboard) in your browser.
 
-## Deploy on Vercel
+### 2. Run the Automation Bot
+To start the LinkedIn scraper and apply bot, run:
+```bash
+node automation/linkedin.js
+```
+*Note: A Chromium browser will open. You have 10 seconds to manually log in to LinkedIn before the script begins evaluating and applying for jobs. Do not run this unattended on your primary account without extreme caution.*
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🧠 Automation Modules Overview
+
+- **`scorer.js`**: Calculates a Match Score. It adds points for tech stack keywords (React, Next.js) and instantly rejects jobs with keywords like "senior" or "5+ years".
+- **`tailor.js`**: Connects to the Gemini AI API to dynamically generate a targeted, ATS-optimized version of your master resume based on the job description.
+- **`tracker.js`**: Connects to Google Sheets via the `googleapis` package to log the Company, Role, Score, and Date Applied.
+- **`linkedin.js`**: The orchestrator that uses Playwright to drive the browser, evaluate the jobs, and simulate the clicking of the "Easy Apply" flows.
+
+---
+*Disclaimer: Using automated scripts on LinkedIn violates their Terms of Service. Use at your own risk.*
